@@ -525,8 +525,10 @@ async function viewBrokerForm(code){
       address:el("fAddr").value.trim()||null,rooms:el("fRooms").value?Number(el("fRooms").value):null,
       bathrooms:el("fBaths").value?Number(el("fBaths").value):null,floor:el("fFloor").value?Number(el("fFloor").value):null,
       apartment_no:el("fApt").value.trim()||null,finish:el("fFinish").value||null,
-      payment_method:el("fPay").value||null,description:el("fDesc").value.trim()||null,video_url:el("fVideo").value.trim()||null,
+      description:el("fDesc").value.trim()||null,video_url:el("fVideo").value.trim()||null,
       owner_name:el("fOwnName").value.trim()||null,owner_phone:el("fOwnPhone").value.trim()||null,owner_notes:el("fOwnNotes").value.trim()||null};
+    var pay=el("fPay").value;
+    if(pay)body.payment_method=pay;
     if(body.payment_method==="installments"||body.payment_method==="both"){
       body.down_payment_egp=el("fDown").value?Number(el("fDown").value):null;
       body.installment_months=el("fMonths").value?Number(el("fMonths").value):null;
