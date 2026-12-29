@@ -70,10 +70,23 @@ function listOf(p){
 }
 function isFav(code){return S.favs.some(function(f){return f.code===code;});}
 function setFav(f){S.favs=f;localStorage.setItem(K.fav,JSON.stringify(f));}
+function photoURL(x){
+  if(x==null)return "";
+  if(typeof x==="string"){
+    if(/^https:\/\//.test(x))return x;
+    if(x.charAt(0)==="/")return BASE.replace(/\/$/,"")+x;
+    return BASE+x;
+  }
+  if(typeof x==="object"){
+    if(x.url)return photoURL(x.url);
+    if(x.path)return photoURL(x.path);
+  }
+  return "";
+}
 function photoOf(p){
   var ph=arr(obj(p).photos);
-  if(ph.length&&typeof ph[0]==="string")return ph[0];
-  if(ph.length&&ph[0]&&ph[0].url)return ph[0].url;
+  for(var i=0;i<ph.length;i++){var u=photoURL(ph[i]);if(u)return u;}
+  if(obj(p).cover_photo)return photoURL(obj(p).cover_photo);
   return "";
 }
 function cardHTML(p){
@@ -153,7 +166,7 @@ async function viewDetail(code){
   try{
     api("properties/"+encodeURIComponent(code)+"/view",{method:"POST"}).catch(function(){});
     var p=pick(await api("properties/"+encodeURIComponent(code)));
-    var photos=arr(p.photos).map(function(x){return typeof x==="string"?x:(x&&x.url?x.url:"");}).filter(function(s){return /^https:\/\//.test(s);});
+    var photos=arr(p.photos).map(photoURL).filter(function(s){return /^https:\/\//.test(s);});
     var addr=[txt(p.governorate),txt(p.city),txt(p.area),txt(p.address)].filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i;}).join("، ");
     var phone=digits(txt(p.contact_phone,txt(p.company_phone,"")));
     var waMsg="مرحباً، أود الاستفسار عن "+txt(p.title)+" ("+txt(p.code)+").";
@@ -483,7 +496,7 @@ async function viewBrokerForm(code){
     '<div class="field"><label>ملاحظات المالك</label><input id="fOwnNotes" value="'+esc(txt(p.owner_notes))+'"></div>'+
     '<div class="sec-title"><h2 style="font-size:14px">الصور</h2></div>'+
     '<div class="photos-edit" id="photoList">'+arr(p.photos).map(function(x){
-      var u=typeof x==="string"?x:(x&&x.url?x.url:"");var id=typeof x==="object"&&x?x.id:"";
+      var u=photoURL(x);var id=typeof x==="object"&&x?x.id:"";
       return '<div class="pe"><img src="'+esc(u)+'" alt="">'+(id?'<button class="del" data-delphoto="'+esc(id)+'">×</button>':'')+'</div>';
     }).join("")+'</div>'+
     '<div class="field"><label>أضف صور</label><input id="fPhotos" type="file" accept="image/*" multiple></div>'+
