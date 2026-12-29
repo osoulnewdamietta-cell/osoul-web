@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أصول العقارية | OSOUL REAL ESTATE</title>
+<meta name="theme-color" content="#0B0B0C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أصول">
+<meta name="description" content="أصول العقارية - عقارات دمياط الجديدة">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --ink:#0B0B0C; --panel:#141416; --panel2:#1C1C1F; --gold:#D4AF37; --gold-soft:#8C7428;
+    --ivory:#F5F1E6; --muted:#9A958A; --line:#26262A; --ok:#3FB27F; --bad:#D9534F;
+    --safe-top:env(safe-area-inset-top,0px); --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--ink);color:var(--ivory)}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,Arial,sans-serif;
+    font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    padding-bottom:calc(64px + var(--safe-bottom));
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:16px;color:var(--ivory);background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;width:100%}
+  input::placeholder{color:#6E6A62}
+  .wrap{max-width:640px;margin:0 auto;padding:0 14px}
+  header.top{
+    position:sticky;top:0;z-index:30;background:rgba(11,11,12,.92);backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);padding-top:var(--safe-top)
+  }
+  .top-in{display:flex;align-items:center;gap:10px;padding:10px 14px;max-width:640px;margin:0 auto}
+  .brand{display:flex;flex-direction:column;line-height:1.15}
+  .brand b{color:var(--gold);font-size:17px;letter-spacing:.5px}
+  .brand span{color:var(--muted);font-size:10.5px}
+  .spacer{flex:1}
+  .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;background:var(--panel)}
+  .icon-btn svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.7}
+  .hero{
+    margin:14px 0;border-radius:18px;overflow:hidden;position:relative;min-height:158px;
+    background:linear-gradient(180deg,#17171A 0%,#0F0F11 100%);border:1px solid var(--line);
+    display:flex;align-items:center;padding:18px
+  }
+  .hero:after{content:"";position:absolute;inset:0;background:
+    radial-gradient(120% 90% at 100% 0%,rgba(212,175,55,.16),transparent 60%),
+    repeating-linear-gradient(115deg,transparent 0 18px,rgba(212,175,55,.05) 18px 19px)}
+  .hero h1{margin:4px 0 0;font-size:24px;line-height:1.28;font-weight:800;position:relative}
+  .hero small{color:var(--gold);font-size:11.5px;letter-spacing:.6px;position:relative}
+  .searchbar{display:flex;gap:8px;margin:0 0 16px}
+  .searchbar input{flex:1}
+  .btn{background:var(--gold);color:#141414;font-weight:800;border-radius:12px;padding:11px 16px;white-space:nowrap}
+  .btn.ghost{background:transparent;border:1px solid var(--gold-soft);color:var(--gold)}
+  .btn.block{display:block;width:100%;text-align:center}
+  .sec-title{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+  .sec-title h2{margin:0;font-size:16px;font-weight:800}
+  .sec-title a{color:var(--gold);font-size:12.5px}
+  .hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
+  .hscroll::-webkit-scrollbar{display:none}
+  .hscroll .card{min-width:228px;max-width:228px;scroll-snap-align:start}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+  .card .ph{position:relative;aspect-ratio:16/10;background:#1A1A1D;overflow:hidden}
+  .card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .card .ph .noimg{display:grid;place-items:center;height:100%;color:#4B4B50;font-size:12px}
+  .badge{position:absolute;top:8px;inset-inline-start:8px;background:rgba(11,11,12,.78);border:1px solid var(--gold-soft);color:var(--gold);font-size:10.5px;padding:3px 8px;border-radius:20px;font-weight:700}
+  .fav{position:absolute;top:6px;inset-inline-end:6px;width:32px;height:32px;border-radius:50%;background:rgba(11,11,12,.72);display:grid;place-items:center}
+  .fav svg{width:17px;height:17px;stroke:var(--ivory);fill:none;stroke-width:1.8}
+  .fav.on svg{fill:var(--gold);stroke:var(--gold)}
+  .card .body{padding:11px 12px 13px}
+  .card h3{margin:0 0 4px;font-size:14px;font-weight:700;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .card .loc{color:var(--muted);font-size:11.5px;margin-bottom:7px}
+  .card .price{color:var(--gold);font-weight:800;font-size:14.5px}
+  .card .meta{display:flex;gap:10px;color:var(--muted);font-size:11.5px;margin-top:5px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{border:1px solid var(--line);background:var(--panel);color:var(--ivory);border-radius:20px;padding:7px 13px;font-size:12.5px;white-space:nowrap}
+  .chip.on{background:var(--gold);color:#141414;border-color:var(--gold);font-weight:800}
+  .tabbar{
+    position:fixed;bottom:0;inset-inline:0;z-index:40;background:rgba(11,11,12,.96);border-top:1px solid var(--line);
+    backdrop-filter:blur(14px);padding-bottom:var(--safe-bottom)
+  }
+  .tabbar .in{display:flex;max-width:640px;margin:0 auto}
+  .tabbar button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--muted);font-size:10.5px}
+  .tabbar button.on{color:var(--gold)}
+  .tabbar svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
+  .muted{color:var(--muted)}
+  .center{text-align:center}
+  .pad{padding:16px 0}
+  .state{padding:34px 12px;text-align:center;color:var(--muted);font-size:13px}
+  .spinner{width:22px;height:22px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:0 auto 10px;animation:sp .8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .detail-head{position:relative}
+  .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px;margin:0 -14px 12px;-webkit-overflow-scrolling:touch}
+  .gallery::-webkit-scrollbar{display:none}
+  .gallery img{min-width:100%;max-width:100%;height:250px;object-fit:cover;scroll-snap-align:center;border-radius:0}
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+  .spec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .spec span{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+  .spec b{font-size:13.5px;font-weight:700}
+  .row-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .row-line span{color:var(--muted)}
+  .actions{display:flex;gap:10px;margin:16px 0 8px}
+  .actions .btn{flex:1;text-align:center}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .note{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .err{color:#F0A6A4;background:#2A1616;border:1px solid #5A2A2A;border-radius:12px;padding:10px 12px;font-size:13px;margin:10px 0}
+  .toast{position:fixed;bottom:calc(78px + var(--safe-bottom));inset-inline:0;margin:auto;max-width:320px;background:#242426;border:1px solid var(--line);color:var(--ivory);padding:10px 14px;border-radius:12px;font-size:13px;text-align:center;z-index:60;opacity:0;pointer-events:none;transition:.2s}
+  .toast.on{opacity:1}
+  .logo-mark{width:38px;height:38px;border-radius:10px;border:1px solid var(--gold-soft);display:grid;place-items:center;color:var(--gold);font-weight:900;font-size:15px;background:linear-gradient(160deg,#1E1B12,#111)}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo-mark">أ</div>
+    <div class="brand"><b>أصول العقارية</b><span>دمياط الجديدة · OSOUL</span></div>
+    <div class="spacer"></div>
+    <button class="icon-btn" id="favBtn" aria-label="المفضلة">
+      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap" id="app">
+  <div class="state"><div class="spinner"></div>جارٍ التحميل…</div>
+</main>
+
+<nav class="tabbar">
+  <div class="in">
+    <button data-nav="#/home" id="t-home">
+      <svg viewBox="0 0 24 24"><path d="M4 11l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span>
+    </button>
+    <button data-nav="#/list" id="t-list">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>العقارات</span>
+    </button>
+    <button data-nav="#/account" id="t-account">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c1.2-3.6 3.8-5.4 7-5.4s5.8 1.8 7 5.4"/></svg><span>حسابي</span>
+    </button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- config ---------- */
+var GIST = "https://gist.githubusercontent.com/osoulnewdamietta-cell/5f164b782f63716e93b99b8568953c9f/raw/osoul-api-base.txt";
+var FALLBACK = "https://osoulrealestate-gum251an.back4.app/api/v1";
+var BASE = null;
+var TOKEN_KEY = "osoul_token", USER_KEY = "osoul_user", FAV_KEY = "osoul_favs";
+
+var state = {
+  filters:{q:"",type:"",governorate_id:"",min_price:"",max_price:"",sort:"newest"},
+  page:1, lastPage:1, items:[], loading:false,
+  favs: JSON.parse(localStorage.getItem(FAV_KEY) || "[]"),
+  user: JSON.parse(localStorage.getItem(USER_KEY) || "null"),
+  token: localStorage.getItem(TOKEN_KEY) || ""
+};
+
+/* ---------- helpers ---------- */
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(msg){
+  var t=el("toast"); t.textContent=msg; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove("on");},2200);
+}
+function money(v){
+  if(v===null||v===undefined||v==="") return "—";
+  var n=Number(String(v).replace(/[^0-9.\-]/g,""));
+  if(!isFinite(n)) return esc(v);
+  return n.toLocaleString("en-US")+" ج.م";
+}
+function num(v){ if(v===null||v===undefined||v==="") return "—"; var n=Number(v); return isFinite(n)?n.toLocaleString("en-US"):esc(v); }
+function txt(v,f){ return (v===null||v===undefined||String(v).trim()==="")?(f||""):String(v); }
+function obj(v){ return (v&&typeof v==="object"&&!Array.isArray(v))?v:{}; }
+function arr(v){ return Array.isArray(v)?v:[]; }
+function digits(p){ return String(p||"").replace(/[^0-9]/g,""); }
+
+async function resolveBase(){
+  try{
+    var r = await fetch(GIST,{cache:"no-store"});
+    if(r.ok){
+      var v=(await r.text()).trim();
+      if(/^https:\/\/[^\s]+$/.test(v)) return v.replace(/\/+$/,"")+"/";
+    }
+  }catch(e){}
+  return FALLBACK.replace(/\/+$/,"")+"/";
+}
+
+async function api(path,opt){
+  opt=opt||{};
+  var headers={"Accept":"application/json"};
+  if(opt.body) headers["Content-Type"]="application/json";
+  if(opt.auth && state.token) headers["Authorization"]="Bearer "+state.token;
+  var res=await fetch(BASE+path,{method:opt.method||"GET",headers:headers,body:opt.body?JSON.stringify(opt.body):undefined});
+  var raw=await res.text(), data=null;
+  try{ data=raw?JSON.parse(raw):null; }catch(e){}
+  if(!res.ok){
+    var m=(data&&(data.message||data.error))||("خطأ "+res.status);
+    var err=new Error(m); err.status=res.status; throw err;
+  }
+  return data;
+}
+function pick(p){ return obj(p&&p.data!==undefined&&!Array.isArray(p.data)?p.data:p); }
+function listOf(p){
+  if(Array.isArray(p)) return {items:p,last:1};
+  var d=p||{}, items=Array.isArray(d.data)?d.data:arr(d.items);
+  var meta=obj(d.meta||d);
+  var last=Number(meta.last_page||meta.pages||1)||1;
+  return {items:items,last:last};
+}
+
+/* ---------- favorites ---------- */
+function isFav(code){ return state.favs.some(function(f){return f.code===code;}); }
+function toggleFav(p){
+  var code=txt(p.code);
+  if(!code) return;
+  if(isFav(code)) state.favs=state.favs.filter(function(f){return f.code!==code;});
+  else state.favs.unshift({code:code,title:txt(p.title),price:p.price_egp,photo:arr(p.photos)[0]||"",city:txt(p.city||p.area||p.governorate)});
+  localStorage.setItem(FAV_KEY,JSON.stringify(state.favs.slice(0,200)));
+  toast(isFav(code)?"أضيف للمفضلة":"اتشال من المفضلة");
+}
+
+/* ---------- views ---------- */
+function shell(html){ el("app").innerHTML=html; }
+function loading(){ return '<div class="state"><div class="spinner"></div>جارٍ التحميل…</div>'; }
+function errorBox(e,retry){
+  return '<div class="err">'+esc(e&&e.message?e.message:"حصل خطأ")+'</div>'+
+    '<button class="btn ghost block" data-retry="'+(retry||"")+'">حاول تاني</button>';
+}
+function setTab(name){
+  ["home","list","account"].forEach(function(n){
+    var b=el("t-"+n); if(b) b.classList.toggle("on",n===name);
+  });
+}
+function cardHTML(p){
+  var code=txt(p.code), photo=arr(p.photos)[0]||"";
+  var loc=[txt(p.governorate),txt(p.city),txt(p.area)].filter(Boolean).join(" · ");
+  var badge=txt(p.type_label_ar);
+  return '<article class="card" data-code="'+esc(code)+'">'+
+    '<div class="ph">'+
+      (photo?'<img loading="lazy" src="'+esc(photo)+'" alt="'+esc(txt(p.title))+'">':'<div class="noimg">لا توجد صورة</div>')+
+      (badge?'<span class="badge">'+esc(badge)+'</span>':'')+
+      '<button class="fav '+(isFav(code)?"on":"")+'" data-fav="'+esc(code)+'" aria-label="مفضلة">'+
+        '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg></button>'+
+    '</div>'+
+    '<div class="body">'+
+      '<h3>'+esc(txt(p.title,"عقار"))+'</h3>'+
+      (loc?'<div class="loc">'+esc(loc)+'</div>':'')+
+      '<div class="price">'+money(p.price_egp)+'</div>'+
+      '<div class="meta">'+
+        (p.area_m2?'<span>'+num(p.area_m2)+' م²</span>':'')+
+        (p.rooms?'<span>'+num(p.rooms)+' غرف</span>':'')+
+        (txt(p.status_label_ar)?'<span>'+esc(txt(p.status_label_ar))+'</span>':'')+
+      '</div>'+
+    '</div></article>';
+}
+
+async function viewHome(){
+  setTab("home"); shell(loading());
+  try{
+    var res=await Promise.all([api("catalog/home"),api("catalog/filters")]);
+    var home=obj(res[0]&&res[0].data), meta=obj(res[1]&&res[1].data);
+    var featured=arr(home.featured), latest=arr(home.latest), popular=arr(home.most_viewed);
+    var types=obj(meta.types);
+    var chips=Object.keys(types).slice(0,8).map(function(k){
+      return '<button class="chip" data-type="'+esc(k)+'">'+esc(types[k])+'</button>';
+    }).join("");
+    var h='<div class="hero"><div><small>أصول • دمياط الجديدة</small><h1>ابحث عن<br>منزلك القادم</h1></div></div>'+
+      '<div class="searchbar"><input id="q" inputmode="search" placeholder="ابحث باسم العقار أو الكود…"><button class="btn" id="qBtn">ابحث</button></div>'+
+      (chips?'<div class="chips">'+chips+'</div>':'');
+    function section(title,items,more){
+      if(!items.length) return "";
+      return '<div class="sec-title"><h2>'+esc(title)+'</h2>'+(more?'<a href="#/list">الكل</a>':'')+'</div>'+
+        '<div class="hscroll">'+items.slice(0,8).map(cardHTML).join("")+'</div>';
+    }
+    h+=section("عقارات مميزة",featured,true);
+    h+=section("أحدث العقارات",latest,true);
+    h+=section("الأكثر مشاهدة",popular,true);
+    if(!featured.length&&!latest.length&&!popular.length){
+      h+='<div class="state">مفيش عقارات منشورة دلوقتي.</div>';
+    }
+    shell(h);
+    el("qBtn").onclick=function(){ state.filters.q=el("q").value.trim(); go("#/list"); };
+    el("q").addEventListener("keydown",function(e){ if(e.key==="Enter"){ state.filters.q=el("q").value.trim(); go("#/list"); } });
+  }catch(e){ shell(errorBox(e,"#/home")); }
+}
+
+async function viewList(){
+  setTab("list");
+  state.page=1; state.items=[];
+  shell(loading());
+  var meta={};
+  try{ var fr=await api("catalog/filters"); meta=obj(fr&&fr.data); }catch(e){}
+  var types=obj(meta.types);
+  var govs=arr(meta.governorates);
+  var h='<div class="searchbar" style="margin-top:14px"><input id="q2" value="'+esc(state.filters.q)+'" inputmode="search" placeholder="ابحث…"><button class="btn" id="q2Btn">ابحث</button></div>'+
+    '<div class="chips">'+
+      '<button class="chip '+(state.filters.type===""?"on":"")+'" data-type="">الكل</button>'+
+      Object.keys(types).map(function(k){return '<button class="chip '+(state.filters.type===k?"on":"")+'" data-type="'+esc(k)+'">'+esc(types[k])+'</button>';}).join("")+
+    '</div>'+
+    (govs.length?'<div class="field"><label>المحافظة</label><select id="gov"><option value="">كل المحافظات</option>'+
+      govs.map(function(g){return '<option value="'+esc(g.id)+'">'+esc(txt(g.name_ar||g.name))+'</option>';}).join("")+'</select></div>':'')+
+    '<div style="display:flex;gap:10px">'+
+      '<div class="field" style="flex:1"><label>أقل سعر</label><input id="minp" inputmode="numeric" value="'+esc(state.filters.min_price)+'" placeholder="ج.م"></div>'+
+      '<div class="field" style="flex:1"><label>أعلى سعر</label><input id="maxp" inputmode="numeric" value="'+esc(state.filters.max_price)+'" placeholder="ج.م"></div>'+
+    '</div>'+
+    '<div class="field"><label>الترتيب</label><select id="sort">'+
+      '<option value="newest">الأحدث</option><option value="price_asc">الأرخص</option><option value="price_desc">الأغلى</option><option value="area_desc">الأكبر مساحة</option>'+
+    '</select></div>'+
+    '<div id="results">'+loading()+'</div>';
+  shell(h);
+  el("sort").value=state.filters.sort||"newest";
+  if(govs.length) el("gov").value=state.filters.governorate_id||"";
+  el("q2Btn").onclick=function(){ state.filters.q=el("q2").value.trim(); loadResults(true); };
+  el("q2").addEventListener("keydown",function(e){ if(e.key==="Enter"){ state.filters.q=el("q2").value.trim(); loadResults(true); } });
+  el("sort").onchange=function(){ state.filters.sort=el("sort").value; loadResults(true); };
+  if(govs.length) el("gov").onchange=function(){ state.filters.governorate_id=el("gov").value; loadResults(true); };
+  el("minp").onchange=el("maxp").onchange=function(){ state.filters.min_price=el("minp").value.replace(/[^0-9]/g,""); state.filters.max_price=el("maxp").value.replace(/[^0-9]/g,""); loadResults(true); };
+  loadResults(true);
+}
+
+async function loadResults(reset){
+  var box=el("results"); if(!box) return;
+  if(state.loading) return;
+  if(reset){ state.page=1; state.items=[]; box.innerHTML=loading(); }
+  state.loading=true;
+  var f=state.filters, qs=["available_only=1","per_page=12","page="+state.page,"sort="+encodeURIComponent(f.sort||"newest")];
+  if(f.q) qs.push("q="+encodeURIComponent(f.q));
+  if(f.type) qs.push("type="+encodeURIComponent(f.type));
+  if(f.governorate_id) qs.push("governorate_id="+encodeURIComponent(f.governorate_id));
+  if(f.min_price) qs.push("min_price="+encodeURIComponent(f.min_price));
+  if(f.max_price) qs.push("max_price="+encodeURIComponent(f.max_price));
+  try{
+    var r=await api("properties?"+qs.join("&"));
+    var parsed=listOf(r);
+    state.items=state.items.concat(parsed.items);
+    state.lastPage=parsed.last;
+    var more=state.page<state.lastPage;
+    box.innerHTML = state.items.length
+      ? '<div class="grid">'+state.items.map(cardHTML).join("")+'</div>'+(more?'<button class="btn ghost block" id="more" style="margin:14px 0">عرض المزيد</button>':'<div class="center muted" style="padding:14px 0;font-size:12px">— خلصت النتائج —</div>')
+      : '<div class="state">مفيش نتايج مطابقة.<br>جرّب فلتر أوسع.</div>';
+    var m=el("more"); if(m) m.onclick=function(){ state.page++; loadResults(false); };
+  }catch(e){
+    box.innerHTML=errorBox(e,"");
+  }finally{ state.loading=false; }
+}
+
+async function viewDetail(code){
+  setTab("list"); shell(loading());
+  try{
+    var p=pick(await api("properties/"+encodeURIComponent(code)));
+    var photos=arr(p.photos).filter(function(s){return typeof s==="string"&&/^https:\/\//.test(s);});
+    var addr=[txt(p.governorate),txt(p.city),txt(p.area),txt(p.address)].filter(Boolean).filter(function(v,i,a){return a.indexOf(v)===i;}).join("، ");
+    var phone=digits(txt(p.contact_phone,txt(p.company_phone,"")));
+    var waMsg="مرحباً، أود الاستفسار عن "+txt(p.title)+" ("+txt(p.code)+").";
+    var h='<button class="btn ghost" id="back" style="margin:12px 0">→ رجوع</button>';
+    h+= photos.length
+      ? '<div class="gallery">'+photos.slice(0,10).map(function(s){return '<img src="'+esc(s)+'" alt="">';}).join("")+'</div>'
+      : '<div class="card"><div class="ph"><div class="noimg">لا توجد صور لهذا العقار</div></div></div>';
+    h+='<h1 style="font-size:19px;margin:12px 0 4px">'+esc(txt(p.title,"عقار"))+'</h1>'+
+      '<div class="muted" style="font-size:12.5px">'+esc(addr||"—")+' · كود '+esc(txt(p.code))+'</div>'+
+      '<div style="color:var(--gold);font-weight:800;font-size:21px;margin:10px 0">'+money(p.price_egp)+'</div>'+
+      '<div class="specs">'+
+        '<div class="spec"><span>المساحة</span><b>'+num(p.area_m2)+' م²</b></div>'+
+        '<div class="spec"><span>الغرف</span><b>'+num(p.rooms)+'</b></div>'+
+        '<div class="spec"><span>الحمامات</span><b>'+num(p.bathrooms)+'</b></div>'+
+        '<div class="spec"><span>سعر المتر</span><b>'+money(p.price_per_m2_egp)+'</b></div>'+
+      '</div>';
+    if(txt(p.type_label_ar)||txt(p.status_label_ar)){
+      h+='<div class="row-line"><span>النوع</span><b>'+esc([txt(p.type_label_ar),txt(p.status_label_ar)].filter(Boolean).join(" · "))+'</b></div>';
+    }
+    if(p.down_payment_egp||p.installment_egp){
+      h+='<div class="row-line"><span>المقدم</span><b>'+money(p.down_payment_egp)+'</b></div>'+
+         '<div class="row-line"><span>القسط الشهري</span><b>'+money(p.installment_egp)+(p.installment_months?' / '+num(p.installment_months)+' شهر':'')+'</b></div>';
+    }
+    if(txt(p.description)) h+='<div class="note" style="margin:12px 0;line-height:1.9">'+esc(txt(p.description)).replace(/\n/g,"<br>")+'</div>';
+    h+='<div class="actions">'+
+        (phone?'<a class="btn" href="tel:+'+esc(phone)+'">اتصل بالبروكر</a>':'')+
+        (phone?'<a class="btn ghost" href="https://wa.me/'+esc(phone)+'?text='+encodeURIComponent(waMsg)+'" target="_blank" rel="noopener">واتساب</a>':'')+
+      '</div>'+
+      '<div class="actions">'+
+        '<button class="btn ghost" id="share">مشاركة العقار</button>'+
+        '<button class="btn ghost" id="favd">'+(isFav(txt(p.code))?"★ في المفضلة":"☆ أضف للمفضلة")+'</button>'+
+      '</div>';
+    shell(h);
+    el("back").onclick=function(){ history.length>1?history.back():go("#/list"); };
+    el("share").onclick=async function(){
+      var url=location.origin+location.pathname+"#/p/"+encodeURIComponent(txt(p.code));
+      var text=txt(p.title)+" — "+money(p.price_egp)+"\n"+url;
+      try{ if(navigator.share){ await navigator.share({title:txt(p.title),text:text,url:url}); } else { await navigator.clipboard.writeText(text); toast("الرابط اتنسخ"); } }catch(e){}
+    };
+    el("favd").onclick=function(){ toggleFav(p); viewDetail(code); };
+  }catch(e){ shell(errorBox(e,"#/list")); }
+}
+
+function viewFavs(){
+  setTab(""); 
+  var items=state.favs;
+  var h='<div class="sec-title"><h2>المفضلة</h2><a href="#/list">تصفح العقارات</a></div>';
+  h+= items.length? '<div class="grid">'+items.map(function(f){
+      return '<article class="card" data-code="'+esc(f.code)+'"><div class="ph">'+
+        (f.photo?'<img loading="lazy" src="'+esc(f.photo)+'" alt="">':'<div class="noimg">لا توجد صورة</div>')+
+        '<button class="fav on" data-fav="'+esc(f.code)+'"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg></button></div>'+
+        '<div class="body"><h3>'+esc(txt(f.title,"عقار"))+'</h3>'+(f.city?'<div class="loc">'+esc(f.city)+'</div>':'')+
+        '<div class="price">'+money(f.price)+'</div></div></article>';
+    }).join("")+'</div>'
+    : '<div class="state">لسه مضفتش عقارات للمفضلة.<br>اضغط القلب على أي عقار.</div>';
+  shell(h);
+}
+
+function viewAccount(){
+  setTab("account");
+  if(state.user){
+    var u=state.user;
+    shell('<div class="pad"><div class="card" style="padding:16px"><b>'+esc(txt(u.name,"حسابي"))+'</b><div class="muted" style="font-size:12.5px;margin-top:4px">'+esc(txt(u.email))+'</div></div>'+
+      '<div class="sec-title"><h2>حجوزاتي</h2></div><div id="bks">'+loading()+'</div>'+
+      '<button class="btn ghost block" id="out" style="margin:18px 0">تسجيل الخروج</button></div>');
+    el("out").onclick=function(){ state.token=""; state.user=null; localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(USER_KEY); go("#/account"); };
+    api("bookings",{auth:true}).then(function(r){
+      var items=listOf(r).items, box=el("bks");
+      if(!box) return;
+      box.innerHTML=items.length? items.map(function(b){
+        return '<div class="row-line"><span>'+esc(txt(b.property_code||b.code,"طلب"))+'</span><b>'+esc(txt(b.status_label_ar||b.status,"جديد"))+'</b></div>';
+      }).join("") : '<div class="state">مفيش حجوزات.</div>';
+    }).catch(function(e){ var b=el("bks"); if(b) b.innerHTML='<div class="err">'+esc(e.message)+'</div>'; });
+    return;
+  }
+  shell('<div class="pad"><h2 style="margin:6px 0 14px;font-size:18px">تسجيل الدخول</h2>'+
+    '<div class="field"><label>البريد الإلكتروني</label><input id="em" type="email" inputmode="email" autocomplete="username" placeholder="name@example.com"></div>'+
+    '<div class="field"><label>كلمة السر</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></div>'+
+    '<div id="lerr"></div>'+
+    '<button class="btn block" id="login">دخول</button>'+
+    '<div class="note" style="margin-top:16px">الحساب هو نفسه حساب التطبيق. لو معندكش حساب، التسجيل متاح من التطبيق.</div></div>');
+  el("login").onclick=async function(){
+    var email=el("em").value.trim(), pw=el("pw").value;
+    if(!email||!pw){ el("lerr").innerHTML='<div class="err">اكتب البريد وكلمة السر.</div>'; return; }
+    el("login").disabled=true; el("login").textContent="جارٍ الدخول…";
+    try{
+      var r=await api("auth/login",{method:"POST",body:{email:email,password:pw,device_name:"osoul-web"}});
+      var d=obj(r&&r.data), tok=(r&&r.token)||d.token||(r&&r.access_token)||d.access_token;
+      if(!tok) throw new Error("لم يصل رمز الدخول");
+      state.token=tok; localStorage.setItem(TOKEN_KEY,tok);
+      try{ var me=await api("auth/me",{auth:true}); state.user=pick(me); }catch(e2){ state.user={email:email}; }
+      localStorage.setItem(USER_KEY,JSON.stringify(state.user));
+      go("#/account");
+    }catch(e){
+      el("lerr").innerHTML='<div class="err">'+esc(e.message||"فشل الدخول")+'</div>';
+      el("login").disabled=false; el("login").textContent="دخول";
+    }
+  };
+}
+
+/* ---------- router ---------- */
+function go(hash){ if(location.hash===hash) route(); else location.hash=hash; }
+function route(){
+  var h=location.hash||"#/home";
+  if(h.indexOf("#/p/")===0) return viewDetail(decodeURIComponent(h.slice(4)));
+  if(h==="#/list") return viewList();
+  if(h==="#/account") return viewAccount();
+  if(h==="#/favs") return viewFavs();
+  return viewHome();
+}
+
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-code]");
+  var fav=e.target.closest("[data-fav]");
+  if(fav){
+    e.preventDefault(); e.stopPropagation();
+    var code=fav.getAttribute("data-fav");
+    var found=state.items.filter(function(p){return txt(p.code)===code;})[0]||state.favs.filter(function(f){return f.code===code;})[0];
+    if(found){ toggleFav(found); fav.classList.toggle("on",isFav(code)); if(location.hash.indexOf("#/favs")===0) viewFavs(); }
+    return;
+  }
+  if(t){ go("#/p/"+encodeURIComponent(t.getAttribute("data-code"))); return; }
+  var chip=e.target.closest("[data-type]");
+  if(chip){ state.filters.type=chip.getAttribute("data-type"); go("#/list"); return; }
+  var nav=e.target.closest("[data-nav]");
+  if(nav){ go(nav.getAttribute("data-nav")); return; }
+  var retry=e.target.closest("[data-retry]");
+  if(retry){ go(retry.getAttribute("data-retry")||"#/home"); }
+});
+el("favBtn").onclick=function(){ go("#/favs"); };
+window.addEventListener("hashchange",route);
+
+/* ---------- boot ---------- */
+resolveBase().then(function(b){
+  BASE=b;
+  if(state.token){
+    api("auth/me",{auth:true}).then(function(me){ state.user=pick(me); localStorage.setItem(USER_KEY,JSON.stringify(state.user)); }).catch(function(){});
+  }
+  route();
+}).catch(function(){
+  BASE=FALLBACK.replace(/\/+$/,"")+"/"; route();
+});
+})();
+</script>
+</body>
+</html>
