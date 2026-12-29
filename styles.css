@@ -44,6 +44,8 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(11,11,12,.94);backdr
 .sec-title{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
 .sec-title h2{margin:0;font-size:16px;font-weight:800}
 .sec-title a,.sec-title button{color:var(--gold);font-size:12.5px}
+.sec-title button.btn{color:#141414;font-size:13px}
+.sec-title button.btn.ghost{color:var(--gold)}
 .hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 6px;-webkit-overflow-scrolling:touch}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll .card{min-width:228px;max-width:228px;scroll-snap-align:start}
