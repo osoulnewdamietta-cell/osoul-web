@@ -62,6 +62,7 @@ async function uploadPhoto(code,file){
   return d;
 }
 function pick(p){return obj(p&&p.data!==undefined&&!Array.isArray(p.data)?p.data:p);}
+function meOf(r){if(!r)return {};if(r.user)return obj(r.user);var d=obj(r.data);if(d.user)return obj(d.user);return obj(r.data!==undefined?d:r);}
 function listOf(p){
   if(Array.isArray(p))return {items:p,last:1};
   var d=p||{},items=Array.isArray(d.data)?d.data:arr(d.items);
@@ -349,7 +350,7 @@ function authForm(kind){
         var d=obj(r&&r.data!==undefined?r.data:r);
         var tok=d.token||(r&&r.token);
         if(tok){S.token=tok;localStorage.setItem(K.tok,tok);}
-        try{var me=await api("auth/me");S.user=pick(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
+        try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
         toast("الحساب اتعمل");go("#/account");
       }catch(e){el("rgErr").innerHTML='<div class="err">'+esc(e.message)+'</div>';el("rgGo").disabled=false;}
     };
@@ -368,7 +369,7 @@ function authForm(kind){
       var d=obj(r&&r.data!==undefined?r.data:r),tok=d.token||(r&&r.token)||d.access_token;
       if(!tok)throw new Error("لم يصل رمز الدخول");
       S.token=tok;localStorage.setItem(K.tok,tok);
-      var me=await api("auth/me");S.user=pick(me);localStorage.setItem(K.user,JSON.stringify(S.user));
+      var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));
       go("#/account");
     }catch(e){el("lerr").innerHTML='<div class="err">'+esc(e.message||"فشل الدخول")+'</div>';el("login").disabled=false;}
   };
@@ -403,7 +404,7 @@ function viewVerify(){
     '<button class="btn ghost block" id="vfAgain" style="margin-top:10px">ابعت الكود تاني</button></div>');
   el("vfGo").onclick=async function(){
     try{await api("auth/email/verify",{method:"POST",body:{token:el("vfTok").value.trim()}});
-      toast("البريد اتوثّق");try{var me=await api("auth/me");S.user=pick(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
+      toast("البريد اتوثّق");try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
       go("#/account");}
     catch(e){el("vfMsg").innerHTML='<div class="err">'+esc(e.message)+'</div>';}
   };
@@ -430,7 +431,7 @@ function viewBrokerRegister(){
     try{
       var r=await api("broker/register",{method:"POST",body:b});
       var d=obj(r&&r.data!==undefined?r.data:r),tok=d.token||(r&&r.token);
-      if(tok){S.token=tok;localStorage.setItem(K.tok,tok);try{var me=await api("auth/me");S.user=pick(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}}
+      if(tok){S.token=tok;localStorage.setItem(K.tok,tok);try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}}
       el("brErr").innerHTML='<div class="okmsg">تم إرسال الطلب. لو الحساب محتاج موافقة الإدارة، هنبلغك بعد المراجعة.</div>';
     }catch(e){el("brErr").innerHTML='<div class="err">'+esc(e.message)+'</div>';el("brGo").disabled=false;}
   };
@@ -651,7 +652,7 @@ resolveBase().then(function(b){
   BASE=b;
   var boot=function(){paintTabs();route();};
   if(S.token){
-    api("auth/me").then(function(me){S.user=pick(me);localStorage.setItem(K.user,JSON.stringify(S.user));boot();})
+    api("auth/me").then(function(me){S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));boot();})
       .catch(function(e){if(e&&e.status===401){logout();}boot();});
   }else boot();
 }).catch(function(){BASE=FALLBACK.replace(/\/+$/,"")+"/";route();});
