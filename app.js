@@ -463,7 +463,7 @@ function mapHTML(objMap,val,label){
   }).join("")+'</select>';
 }
 async function ownListing(code){
-  var want=String(code);
+  var want=String(code).replace(/^\/+/,"").trim();
   for(var page=1;page<=20;page++){
     var l=listOf(await api("my-properties?per_page=50&page="+page));
     for(var i=0;i<l.items.length;i++){if(txt(l.items[i].code)===want)return l.items[i];}
@@ -642,7 +642,7 @@ function viewLocations(){
 function route(){
   var h=location.hash||"#/home";
   if(h.indexOf("#/p/")===0)return viewDetail(decodeURIComponent(h.slice(4)));
-  if(h.indexOf("#/broker-edit/")===0)return viewBrokerForm(decodeURIComponent(h.slice(13)));
+  if(h.indexOf("#/broker-edit/")===0)return viewBrokerForm(decodeURIComponent(h.slice(14)).replace(/^\/+/,""));
   if(h==="#/list")return viewList();
   if(h==="#/favs")return viewFavs();
   if(h==="#/account")return viewAccount();
