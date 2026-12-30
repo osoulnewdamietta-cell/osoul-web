@@ -25,6 +25,64 @@ function money(v){
 }
 function num(v){if(v==null||v==="")return "—";var n=Number(v);return isFinite(n)?n.toLocaleString("en-US"):esc(v);}
 function toast(m){var t=el("toast");if(!t)return;t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on");},2400);}
+/* ---- offline copy of the last listings we saw ---------------------------- */
+var CK="osoul_cache_v1:",CKX="osoul_cache_index_v1",CK_MAX=80;
+function cacheable(path,method){
+  if((method||"GET")!=="GET")return false;
+  if(path.indexOf("catalog/")===0)return true;
+  if(path==="properties"||path.indexOf("properties?")===0)return true;
+  if(/^properties\/[^\/?]+$/.test(path))return true;
+  return path==="my-properties"||path.indexOf("my-properties?")===0||path==="favorites"||path==="bookings";
+}
+function stripPrivate(v,depth){
+  if(depth>12)return null;
+  if(Array.isArray(v))return v.map(function(x){return stripPrivate(x,depth+1);});
+  if(v&&typeof v==="object"){
+    var o={};
+    Object.keys(v).forEach(function(k){if(/^owner_/i.test(k))return;o[k]=stripPrivate(v[k],depth+1);});
+    return o;
+  }
+  return v;
+}
+function cacheIndex(){try{return JSON.parse(localStorage.getItem(CKX)||"[]")||[];}catch(e){return [];}}
+function cacheTouch(key){
+  var idx=cacheIndex().filter(function(k){return k!==key;});
+  idx.push(key);
+  while(idx.length>CK_MAX){try{localStorage.removeItem(CK+idx.shift());}catch(e){}}
+  try{localStorage.setItem(CKX,JSON.stringify(idx));}catch(e){}
+}
+function cachePut(key,data){
+  try{
+    localStorage.setItem(CK+key,JSON.stringify({t:Date.now(),d:stripPrivate(data,0)}));
+    cacheTouch(key);
+  }catch(e){/* التخزين ممتلي أو ممنوع: نكمل من غير نسخة محفوظة */}
+}
+function cacheGet(key){
+  try{var raw=localStorage.getItem(CK+key);if(!raw)return null;var o=JSON.parse(raw);return o&&o.d?o:null;}catch(e){return null;}
+}
+function cacheClear(){
+  cacheIndex().forEach(function(k){try{localStorage.removeItem(CK+k);}catch(e){}});
+  try{localStorage.removeItem(CKX);}catch(e){}
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller){
+    navigator.serviceWorker.controller.postMessage({type:"clear-data"});
+  }
+}
+function cacheNewest(){
+  var best=0;
+  cacheIndex().forEach(function(k){var c=cacheGet(k);if(c&&c.t>best)best=c.t;});
+  return best;
+}
+function stamp(ts){
+  try{return new Date(ts).toLocaleString("ar-EG",{day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});}catch(e){return "";}
+}
+function savedBanner(ts){
+  var b=el("savedBanner");if(!b)return;
+  if(!ts){b.hidden=true;b.innerHTML="";return;}
+  b.hidden=false;
+  b.innerHTML='<b>بتشوف نسخة محفوظة</b> · آخر تحديث '+esc(stamp(ts))+' — الإضافة والتعديل محتاجين إنترنت';
+}
+window.addEventListener("offline",function(){var t=cacheNewest();if(t)savedBanner(t);});
+window.addEventListener("online",function(){savedBanner(null);});
 function shell(html){el("app").innerHTML=html;}
 function loading(){return '<div class="state"><div class="spinner"></div>جارٍ التحميل…</div>';}
 function errBox(e,retry){return '<div class="err">'+esc(e&&e.message?e.message:"حصل خطأ")+'</div>'+(retry?'<button class="btn ghost block" data-go="'+esc(retry)+'">حاول تاني</button>':'');}
@@ -36,15 +94,38 @@ function canBroker(){return can("properties.write");}
 function canLocations(){return can("crm.manage");}
 
 async function resolveBase(){
-  try{var r=await fetch(GIST,{cache:"no-store"});if(r.ok){var v=(await r.text()).trim();if(/^https:\/\/[^\s]+$/.test(v))return v.replace(/\/+$/,"")+"/";}}catch(e){}
+  var saved=null;
+  try{saved=localStorage.getItem("osoul_api_base");}catch(e){}
+  try{
+    var r=await fetch(GIST,{cache:"no-store"});
+    if(r.ok){
+      var v=(await r.text()).trim();
+      if(/^https:\/\/[^\s]+$/.test(v)){
+        var b=v.replace(/\/+$/,"")+"/";
+        try{localStorage.setItem("osoul_api_base",b);}catch(e){}
+        return b;
+      }
+    }
+  }catch(e){}
+  if(saved&&/^https:\/\/[^\s]+$/.test(saved))return saved.replace(/\/+$/,"")+"/";
   return FALLBACK.replace(/\/+$/,"")+"/";
 }
 async function api(path,opt){
   opt=opt||{};
+  var method=opt.method||"GET";
   var h={"Accept":"application/json"};
   if(opt.body)h["Content-Type"]="application/json";
   if(S.token)h["Authorization"]="Bearer "+S.token;
-  var r=await fetch(BASE+path,{method:opt.method||"GET",headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  var r;
+  try{
+    r=await fetch(BASE+path,{method:method,headers:h,body:opt.body?JSON.stringify(opt.body):undefined});
+  }catch(net){
+    var cached=cacheable(path,method)?cacheGet(path):null;
+    if(cached){savedBanner(cached.t);return cached.d;}
+    var off=new Error("مفيش اتصال بالإنترنت، ودي حاجة محتاجة نت.");
+    off.offline=true;
+    throw off;
+  }
   var raw=await r.text(),d=null;
   try{d=raw?JSON.parse(raw):null;}catch(e){}
   if(!r.ok){
@@ -52,6 +133,7 @@ async function api(path,opt){
     if(d&&d.errors){var first=Object.keys(d.errors)[0];if(first&&d.errors[first]&&d.errors[first][0])msg=d.errors[first][0];}
     var err=new Error(msg);err.status=r.status;err.body=d;throw err;
   }
+  if(cacheable(path,method)){cachePut(path,d);savedBanner(null);}
   return d;
 }
 async function uploadPhoto(code,file){
@@ -208,7 +290,7 @@ function toggleFav(p){
   if(on)S.favs=[{code:code,title:txt(p.title),price:p.price_egp,photo:photoOf(p),city:txt(p.city||p.area||p.governorate)}].concat(S.favs.filter(function(f){return f.code!==code;}));
   else S.favs=S.favs.filter(function(f){return f.code!==code;});
   setFav(S.favs.slice(0,200));
-  if(S.token){ (on?api("favorites/"+encodeURIComponent(code),{method:"PUT"}):api("favorites/"+encodeURIComponent(code),{method:"DELETE"})).catch(function(){}); }
+  if(S.token){ (on?api("favorites/"+encodeURIComponent(code),{method:"PUT"}):api("favorites/"+encodeURIComponent(code),{method:"DELETE"})).catch(function(){toast("اتحفظت على الجهاز، وهتتزامن لما النت يرجع");}); }
   toast(on?"أضيف للمفضلة":"اتشال من المفضلة");
 }
 function viewFavs(){
@@ -238,6 +320,7 @@ function bookingSheet(p){
       date:el("bkDate").value,time:el("bkTime").value,notes:el("bkNotes").value.trim()||null,
       request_id:(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2))};
     if(!body.full_name||!body.phone){el("bkErr").innerHTML='<div class="err">اكتب الاسم والهاتف.</div>';return;}
+    if(navigator.onLine===false){el("bkErr").innerHTML='<div class="err">طلب المعاينة محتاج إنترنت. جرّب لما الاتصال يرجع.</div>';return;}
     el("bkGo").disabled=true;
     try{
       var r=await api("bookings",{method:"POST",body:body});
@@ -328,7 +411,7 @@ function viewAccount(){
   };
   el("out").onclick=async function(){try{await api("auth/logout",{method:"POST"});}catch(e){}logout();};
 }
-function logout(){S.token="";S.user=null;localStorage.removeItem(K.tok);localStorage.removeItem(K.user);go("#/account");}
+function logout(){S.token="";S.user=null;localStorage.removeItem(K.tok);localStorage.removeItem(K.user);cacheClear();savedBanner(null);go("#/account");}
 function authForm(kind){
   var box=el("authBox");if(!box)return;
   if(kind==="register"){
@@ -545,6 +628,7 @@ async function viewBrokerForm(code){
     catch(err){toast("تعذر حذف الصورة");}
   };
   el("fSave").onclick=async function(){
+    if(navigator.onLine===false){el("fErr").innerHTML='<div class="err">إضافة وتعديل العقارات محتاجين إنترنت. اللي بتشوفه دلوقتي نسخة محفوظة للعرض.</div>';return;}
     function val(id){var e=el(id);return e?e.value:"";}
     function ch(id){return code?String(val(id))!==String(orig[id]):true;}
     function numOrNull(id){var v=String(val(id)).trim();return v===""?null:Number(v);}
