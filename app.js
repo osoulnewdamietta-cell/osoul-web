@@ -563,7 +563,7 @@ async function viewBrokerForm(code){
     if(ch("fFloor"))body.floor=numOrNull("fFloor");
     if(ch("fApt"))body.apartment_no=strOrNull("fApt");
     if(ch("fFinish"))body.finish=val("fFinish")||null;
-    if(ch("fPay"))body.payment_method=val("fPay")||null;
+    if(ch("fPay")&&val("fPay"))body.payment_method=val("fPay");
     if(ch("fDesc"))body.description=strOrNull("fDesc");
     if(ch("fVideo"))body.video_url=strOrNull("fVideo");
     if(ch("fOwnName"))body.owner_name=strOrNull("fOwnName");
