@@ -462,13 +462,30 @@ function mapHTML(objMap,val,label){
     return '<option value="'+esc(k)+'"'+(String(val||"")===k?" selected":"")+'>'+esc(objMap[k])+'</option>';
   }).join("")+'</select>';
 }
+async function ownListing(code){
+  var want=String(code);
+  for(var page=1;page<=20;page++){
+    var l=listOf(await api("my-properties?per_page=50&page="+page));
+    for(var i=0;i<l.items.length;i++){if(txt(l.items[i].code)===want)return l.items[i];}
+    if(page>=l.last)break;
+  }
+  throw new Error("العقار مش موجود في عقاراتك.");
+}
 async function viewBrokerForm(code){
   setTab("broker");
   shell(loading());
   var meta=S.meta;
   try{if(!meta||!meta.types){var fr=await api("catalog/filters");meta=obj(fr&&fr.data);S.meta=meta;}}catch(e){}
-  var p={};
-  if(code){try{p=pick(await api("admin/properties/"+encodeURIComponent(code)));}catch(e){shell(errBox(e,"#/broker"));return;}}
+  var p={},loaded=false;
+  if(code){
+    if(obj(S.user).role==="admin"){
+      try{p=pick(await api("admin/properties/"+encodeURIComponent(code)));loaded=true;}catch(e){}
+    }
+    if(!loaded){
+      try{p=pick(await ownListing(code));loaded=true;}
+      catch(e){shell(errBox(e,"#/broker"));return;}
+    }
+  }
   var types=obj(meta.types),cities=arr(meta.cities),areas=arr(meta.areas),projects=arr(meta.projects);
   var finishes=obj(meta.finishes||meta.finish_options),pays=obj(meta.payment_methods);
   var h='<button class="btn dark sm" data-go="#/broker" style="margin:12px 0">→ رجوع</button>'+
@@ -504,6 +521,8 @@ async function viewBrokerForm(code){
     '<div id="fErr"></div><button class="btn block" id="fSave">'+(code?"حفظ التعديلات":"نشر العقار")+'</button>'+
     (code?'<button class="btn danger block" id="fArchive" style="margin-top:10px">أرشفة العقار</button>':'');
   shell(h);
+  var orig={};
+  ["fTitle","fType","fCity","fArea","fProject","fAddr","fAreaM2","fPrice","fRooms","fBaths","fFloor","fApt","fFinish","fPay","fDown","fMonths","fVideo","fDesc","fOwnName","fOwnPhone","fOwnNotes"].forEach(function(id){var e=el(id);if(e)orig[id]=e.value;});
   function syncInst(){var v=el("fPay").value;el("instBox").style.display=(v==="installments"||v==="both")?"block":"none";}
   el("fPay").onchange=syncInst;syncInst();
   if(code)el("fArchive").onclick=async function(){
@@ -519,27 +538,43 @@ async function viewBrokerForm(code){
     catch(err){toast("تعذر حذف الصورة");}
   };
   el("fSave").onclick=async function(){
-    var body={title:el("fTitle").value.trim(),type:el("fType").value,city_id:el("fCity").value?Number(el("fCity").value):null,
-      area_m2:el("fAreaM2").value?Number(el("fAreaM2").value):null,price_egp:el("fPrice").value?Number(el("fPrice").value):null,
-      area_id:el("fArea").value?Number(el("fArea").value):null,project_id:el("fProject").value?Number(el("fProject").value):null,
-      address:el("fAddr").value.trim()||null,rooms:el("fRooms").value?Number(el("fRooms").value):null,
-      bathrooms:el("fBaths").value?Number(el("fBaths").value):null,floor:el("fFloor").value?Number(el("fFloor").value):null,
-      apartment_no:el("fApt").value.trim()||null,finish:el("fFinish").value||null,
-      description:el("fDesc").value.trim()||null,video_url:el("fVideo").value.trim()||null,
-      owner_name:el("fOwnName").value.trim()||null,owner_phone:el("fOwnPhone").value.trim()||null,owner_notes:el("fOwnNotes").value.trim()||null};
-    var pay=el("fPay").value;
-    if(pay)body.payment_method=pay;
-    if(body.payment_method==="installments"||body.payment_method==="both"){
-      body.down_payment_egp=el("fDown").value?Number(el("fDown").value):null;
-      body.installment_months=el("fMonths").value?Number(el("fMonths").value):null;
+    function val(id){var e=el(id);return e?e.value:"";}
+    function ch(id){return code?String(val(id))!==String(orig[id]):true;}
+    function numOrNull(id){var v=String(val(id)).trim();return v===""?null:Number(v);}
+    function strOrNull(id){var v=String(val(id)).trim();return v===""?null:v;}
+    var body={};
+    if(ch("fTitle"))body.title=String(val("fTitle")).trim();
+    if(ch("fType"))body.type=val("fType");
+    if(ch("fCity"))body.city_id=val("fCity")?Number(val("fCity")):null;
+    if(ch("fArea"))body.area_id=val("fArea")?Number(val("fArea")):null;
+    if(ch("fProject"))body.project_id=val("fProject")?Number(val("fProject")):null;
+    if(ch("fAddr"))body.address=strOrNull("fAddr");
+    if(ch("fAreaM2"))body.area_m2=numOrNull("fAreaM2");
+    if(ch("fPrice"))body.price_egp=numOrNull("fPrice");
+    if(ch("fRooms"))body.rooms=numOrNull("fRooms");
+    if(ch("fBaths"))body.bathrooms=numOrNull("fBaths");
+    if(ch("fFloor"))body.floor=numOrNull("fFloor");
+    if(ch("fApt"))body.apartment_no=strOrNull("fApt");
+    if(ch("fFinish"))body.finish=val("fFinish")||null;
+    if(ch("fPay"))body.payment_method=val("fPay")||null;
+    if(ch("fDesc"))body.description=strOrNull("fDesc");
+    if(ch("fVideo"))body.video_url=strOrNull("fVideo");
+    if(ch("fOwnName"))body.owner_name=strOrNull("fOwnName");
+    if(ch("fOwnPhone"))body.owner_phone=strOrNull("fOwnPhone");
+    if(ch("fOwnNotes"))body.owner_notes=strOrNull("fOwnNotes");
+    var pay=val("fPay")||txt(p.payment_method);
+    if(pay==="installments"||pay==="both"){
+      if(ch("fDown"))body.down_payment_egp=numOrNull("fDown");
+      if(ch("fMonths"))body.installment_months=numOrNull("fMonths");
     }
-    if(!body.title||!body.type||!body.city_id||!body.area_m2||!body.price_egp){
+    if(!String(val("fTitle")).trim()||!val("fType")||!val("fCity")||!val("fAreaM2")||!val("fPrice")){
       el("fErr").innerHTML='<div class="err">اكتب العنوان والسعر والمساحة واختر النوع والمدينة.</div>';return;}
     el("fSave").disabled=true;
     try{
       var target=code;
-      if(code){await api("admin/properties/"+encodeURIComponent(code),{method:"PATCH",body:body});}
-      else{
+      if(code){
+        if(Object.keys(body).length){await api("admin/properties/"+encodeURIComponent(code),{method:"PATCH",body:body});}
+      }else{
         body.code="OS"+String(Date.now()).slice(-8);
         var created=await api("admin/properties",{method:"POST",body:body});
         target=txt(obj(obj(created).data).code,body.code);
