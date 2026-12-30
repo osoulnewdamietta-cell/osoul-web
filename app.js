@@ -450,6 +450,13 @@ async function viewBroker(){
     }).join(""):'<div class="state">مفيش عقارات على حسابك.</div>';
   }catch(e){var b2=el("mine");if(b2)b2.innerHTML=errBox(e,"");}
 }
+var FINISH_OPTS=[["كامل","تشطيب كامل"],["نص","نص تشطيب"],["ربع","ربع تشطيب"],["بدون تشطيب","بدون تشطيب"]];
+function finishHTML(val){
+  var v=String(val==null?"":val),opts=FINISH_OPTS.slice();
+  if(v&&!opts.some(function(o){return o[0]===v;}))opts.push([v,v]);
+  return '<select id="fFinish"><option value="">بدون</option>'+opts.map(function(o){
+    return '<option value="'+esc(o[0])+'"'+(v===o[0]?" selected":"")+'>'+esc(o[1])+'</option>';}).join("")+'</select>';
+}
 function selectHTML(id,rows,val,label){
   return '<select id="'+id+'"><option value="">'+label+'</option>'+rows.map(function(r){
     var v=txt(r.id),n=txt(r.name_ar||r.name);
@@ -487,7 +494,7 @@ async function viewBrokerForm(code){
     }
   }
   var types=obj(meta.types),cities=arr(meta.cities),areas=arr(meta.areas),projects=arr(meta.projects);
-  var finishes=obj(meta.finishes||meta.finish_options),pays=obj(meta.payment_methods);
+  var pays=obj(meta.payment_methods);
   var h='<button class="btn dark sm" data-go="#/broker" style="margin:12px 0">→ رجوع</button>'+
     '<h2 style="font-size:17px;margin:0 0 12px">'+(code?"تعديل عقار "+esc(code):"عقار جديد")+'</h2>'+
     '<div class="field"><label>العنوان *</label><input id="fTitle" value="'+esc(txt(p.title))+'"></div>'+
@@ -502,7 +509,7 @@ async function viewBrokerForm(code){
     '<div class="field"><label>الحمامات</label><input id="fBaths" inputmode="numeric" value="'+esc(txt(p.bathrooms))+'"></div></div>'+
     '<div class="two"><div class="field"><label>الدور</label><input id="fFloor" inputmode="numeric" value="'+esc(txt(p.floor))+'"></div>'+
     '<div class="field"><label>رقم الشقة</label><input id="fApt" value="'+esc(txt(p.apartment_no))+'"></div></div>'+
-    '<div class="two"><div class="field"><label>التشطيب</label>'+mapHTML(finishes,p.finish,{id:"fFinish",text:"بدون"})+'</div>'+
+    '<div class="two"><div class="field"><label>التشطيب</label>'+finishHTML(p.finish)+'</div>'+
     '<div class="field"><label>السداد</label>'+mapHTML(pays,p.payment_method,{id:"fPay",text:"بدون"})+'</div></div>'+
     '<div id="instBox" style="display:none"><div class="two"><div class="field"><label>المقدم ج.م</label><input id="fDown" inputmode="decimal" value="'+esc(txt(p.down_payment_egp))+'"></div>'+
     '<div class="field"><label>عدد الشهور</label><input id="fMonths" inputmode="numeric" value="'+esc(txt(p.installment_months))+'"></div></div></div>'+
