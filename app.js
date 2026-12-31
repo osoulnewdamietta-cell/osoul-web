@@ -48,6 +48,26 @@ function osoulMap(boxId,lat,lng,onPick){
     setTimeout(function(){m.invalidateSize();},250);
   });
 }
+/* موقع العقار: رابط خرائط Google + تحديد الموقع الحالي، بدون خريطة مدمجة */
+function parseLatLng(s){
+  if(!s)return null;
+  s=String(s).trim();
+  var m=s.match(/[?&](?:q|ll|query|daddr|center|destination)=(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)/i)
+      ||s.match(/@(-?\d{1,3}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)/)
+      ||s.match(/!3d(-?\d{1,3}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/)
+      ||s.match(/^\s*(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/);
+  if(!m)return null;
+  var la=parseFloat(m[1]),ln=parseFloat(m[2]);
+  return (isFinite(la)&&isFinite(ln)&&Math.abs(la)<=90&&Math.abs(ln)<=180)?[la,ln]:null;
+}
+function mapsHref(p){
+  var u=txt(p.map_url);
+  if(u)return u;
+  var la=txt(p.latitude),ln=txt(p.longitude);
+  if(la&&ln)return "https://www.google.com/maps?q="+encodeURIComponent(la)+","+encodeURIComponent(ln);
+  var q=[txt(p.title),txt(p.address),txt(p.city),txt(p.area)].filter(Boolean).join(" ");
+  return q?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(q):"";
+}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function obj(v){return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
 function arr(v){return Array.isArray(v)?v:[];}
@@ -315,9 +335,8 @@ async function viewDetail(code){
       (phone?'<a class="btn ghost" data-contact="'+esc(txt(p.code))+'&whatsapp" href="https://wa.me/'+esc(phone)+'?text='+encodeURIComponent(waMsg)+'" target="_blank" rel="noopener">واتساب</a>':'')+'</div>'+
       '<div class="actions"><button class="btn ghost" id="share">مشاركة</button><button class="btn ghost" id="favd">'+(isFav(txt(p.code))?"★ في المفضلة":"☆ أضف للمفضلة")+'</button></div>'+
       '<button class="btn block" id="bookBtn" style="margin-top:6px">اطلب معاينة</button>'+
-      (txt(p.latitude)&&txt(p.longitude)?'<div class="field" style="margin-top:10px"><label>الموقع على الخريطة</label><div id="pMap" style="height:240px;border-radius:12px;overflow:hidden"></div></div>':'');
+      (mapsHref(p)?'<a class="btn ghost block" style="margin-top:10px" href="'+esc(mapsHref(p))+'" target="_blank" rel="noopener">افتح الموقع في خرائط Google</a>':'');
     shell(h);
-    if(el("pMap"))osoulMap("pMap",Number(p.latitude),Number(p.longitude),null);
     el("share").onclick=async function(){
       var url=location.origin+location.pathname+"#/p/"+encodeURIComponent(txt(p.code));
       var t=txt(p.title)+" — "+money(p.price_egp)+"\n"+url;
@@ -630,7 +649,10 @@ async function viewBrokerForm(code){
     '<div class="field"><label>المشروع</label>'+selectHTML("fProject",projects,p.project_id,"بدون")+'</div></div>'+
     '<div class="field"><label>العنوان التفصيلي</label><input id="fAddr" value="'+esc(txt(p.address))+'"></div>'+
     '<input type="hidden" id="fLat" value="'+esc(txt(p.latitude))+'"><input type="hidden" id="fLng" value="'+esc(txt(p.longitude))+'">'+
-    '<div class="field"><label>الموقع على الخريطة</label><div id="fMap" style="height:260px;border-radius:12px;overflow:hidden"></div><small class="muted" id="fMapInfo">دوس على الخريطة أو اسحب العلامة لتحديد مكان العقار</small></div>'+
+    '<div class="field"><label>موقع العقار</label>'+
+    '<button type="button" class="btn block" id="fGeo">حدد موقعي الحالي</button>'+
+    '<input id="fMapUrl" inputmode="url" placeholder="أو الصق رابط الموقع من خرائط Google" style="margin-top:8px" value="'+esc(txt(p.map_url))+'">'+
+    '<small class="muted" id="fMapInfo">اضغط الزرار وأنت واقف عند العقار، أو الصق رابط المكان من خرائط Google.</small></div>'+
     '<div class="two"><div class="field"><label>المساحة م² *</label><input id="fAreaM2" inputmode="decimal" value="'+esc(txt(p.area_m2))+'"></div>'+
     '<div class="field"><label>السعر ج.م *</label><input id="fPrice" inputmode="decimal" value="'+esc(txt(p.price_egp))+'"></div></div>'+
     '<div class="two"><div class="field"><label>الغرف</label><input id="fRooms" inputmode="numeric" value="'+esc(txt(p.rooms))+'"></div>'+
@@ -657,14 +679,30 @@ async function viewBrokerForm(code){
     (code?'<button class="btn danger block" id="fArchive" style="margin-top:10px">أرشفة العقار</button>':'');
   shell(h);
   var orig={};
-  ["fTitle","fType","fCity","fArea","fProject","fAddr","fAreaM2","fPrice","fRooms","fBaths","fFloor","fApt","fFinish","fPay","fDown","fMonths","fVideo","fDesc","fOwnName","fOwnPhone","fOwnNotes","fLat","fLng"].forEach(function(id){var e=el(id);if(e)orig[id]=e.value;});
+  ["fTitle","fType","fCity","fArea","fProject","fAddr","fAreaM2","fPrice","fRooms","fBaths","fFloor","fApt","fFinish","fPay","fDown","fMonths","fVideo","fDesc","fOwnName","fOwnPhone","fOwnNotes","fLat","fLng","fMapUrl"].forEach(function(id){var e=el(id);if(e)orig[id]=e.value;});
   function syncInst(){var v=el("fPay").value;el("instBox").style.display=(v==="installments"||v==="both")?"block":"none";}
   el("fPay").onchange=syncInst;syncInst();
-  if(el("fMap"))osoulMap("fMap",txt(p.latitude)?Number(p.latitude):NaN,txt(p.longitude)?Number(p.longitude):NaN,function(la,ln){
+  function setCoords(la,ln,msg){
     if(el("fLat"))el("fLat").value=la.toFixed(6);
     if(el("fLng"))el("fLng").value=ln.toFixed(6);
-    if(el("fMapInfo"))el("fMapInfo").textContent="الإحداثيات: "+la.toFixed(5)+" , "+ln.toFixed(5);
-  });
+    if(el("fMapInfo"))el("fMapInfo").textContent=msg||("الإحداثيات: "+la.toFixed(5)+" , "+ln.toFixed(5));
+  }
+  if(el("fGeo"))el("fGeo").onclick=function(){
+    if(!navigator.geolocation){toast("الجهاز لا يدعم تحديد الموقع");return;}
+    if(el("fMapInfo"))el("fMapInfo").textContent="بنجيب موقعك…";
+    navigator.geolocation.getCurrentPosition(function(pos){
+      setCoords(pos.coords.latitude,pos.coords.longitude,"تم تحديد موقعك الحالي. اضغط حفظ.");
+    },function(){
+      if(el("fMapInfo"))el("fMapInfo").textContent="مقدرناش نجيب موقعك. اسمح للموقع بمعرفة مكانك أو الصق رابط من خرائط Google.";
+    },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+  };
+  if(el("fMapUrl"))el("fMapUrl").oninput=function(){
+    var v=String(el("fMapUrl").value||"").trim();
+    if(!v){if(el("fMapInfo"))el("fMapInfo").textContent="اضغط الزرار وأنت واقف عند العقار، أو الصق رابط المكان من خرائط Google.";return;}
+    var c=parseLatLng(v);
+    if(c)setCoords(c[0],c[1],"اتقرأ الموقع من الرابط: "+c[0].toFixed(5)+" , "+c[1].toFixed(5));
+    else if(el("fMapInfo"))el("fMapInfo").textContent="الرابط محفوظ، وهيظهر كزرار «افتح الموقع في خرائط Google» على صفحة العقار.";
+  };
   if(code)el("fArchive").onclick=async function(){
     if(!confirm("أرشفة العقار؟ هيختفي من الكتالوج."))return;
     try{await api("admin/properties/"+encodeURIComponent(code),{method:"DELETE"});toast("اتأرشف");go("#/broker");}
@@ -698,6 +736,7 @@ async function viewBrokerForm(code){
     if(ch("fApt"))body.apartment_no=strOrNull("fApt");
     if(ch("fLat"))body.latitude=numOrNull("fLat");
     if(ch("fLng"))body.longitude=numOrNull("fLng");
+    if(ch("fMapUrl"))body.map_url=strOrNull("fMapUrl");
     if(ch("fFinish"))body.finish=val("fFinish")||null;
     if(ch("fPay")&&val("fPay"))body.payment_method=val("fPay");
     if(ch("fDesc"))body.description=strOrNull("fDesc");
