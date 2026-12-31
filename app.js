@@ -10,7 +10,7 @@ var S={
   user:JSON.parse(localStorage.getItem(K.user)||"null"),
   favs:JSON.parse(localStorage.getItem(K.fav)||"[]"),
   filters:{q:"",type:"",governorate_id:"",min_price:"",max_price:"",sort:"newest"},
-  page:1,last:1,items:[],loading:false,meta:{},chat:[]
+  page:1,last:1,items:[],loading:false,meta:{},chat:[],pending:""
 };
 function el(id){return document.getElementById(id);}
 
@@ -429,7 +429,7 @@ function viewAssistant(){
 function viewAccount(){
   setTab("account");
   if(!S.token){
-    shell('<div class="pad"><div class="seg" id="segAuth"><button class="on" data-auth="login">دخول</button><button data-auth="register">حساب جديد</button></div><div id="authBox"></div></div>');
+    shell('<div class="pad">'+(S.pending?'<div class="note" style="margin-bottom:12px">سجّل الدخول أو أنشئ حساب عشان تشوف العقارات.</div>':'')+'<div class="seg" id="segAuth"><button class="on" data-auth="login">دخول</button><button data-auth="register">حساب جديد</button></div><div id="authBox"></div></div>');
     authForm("login");
     el("segAuth").onclick=function(e){var b=e.target.closest("[data-auth]");if(!b)return;
       Array.prototype.forEach.call(el("segAuth").children,function(x){x.classList.toggle("on",x===b);});
@@ -496,7 +496,8 @@ function authForm(kind){
         var tok=d.token||(r&&r.token);
         if(tok){S.token=tok;localStorage.setItem(K.tok,tok);}
         try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
-        toast("الحساب اتعمل");go("#/account");
+        toast("الحساب اتعمل");
+        var back2=S.pending;S.pending="";go(back2||"#/account");
       }catch(e){el("rgErr").innerHTML='<div class="err">'+esc(e.message)+'</div>';el("rgGo").disabled=false;}
     };
     return;
@@ -515,7 +516,7 @@ function authForm(kind){
       if(!tok)throw new Error("لم يصل رمز الدخول");
       S.token=tok;localStorage.setItem(K.tok,tok);
       var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));
-      go("#/account");
+      var back=S.pending;S.pending="";go(back||"#/account");
     }catch(e){el("lerr").innerHTML='<div class="err">'+esc(e.message||"فشل الدخول")+'</div>';el("login").disabled=false;}
   };
 }
@@ -821,8 +822,16 @@ function viewLocations(){
   el("reloadLoc").onclick=async function(){await refresh();render();};
   render();
 }
+function publicRoute(h){
+  return h==="#/account"||h==="#/forgot"||h==="#/verify"||h==="#/broker-register";
+}
 function route(){
   var h=location.hash||"#/home";
+  /* لا عقارات ولا صفحات داخلية قبل تسجيل الدخول أو إنشاء حساب. */
+  if(!S.token&&!publicRoute(h)){
+    if(h!=="#/account")S.pending=h;
+    if(location.hash!=="#/account"){location.hash="#/account";return;}
+  }
   if(h.indexOf("#/p/")===0)return viewDetail(decodeURIComponent(h.slice(4)));
   if(h.indexOf("#/broker-edit/")===0)return viewBrokerForm(decodeURIComponent(h.slice(14)).replace(/^\/+/,""));
   if(h==="#/list")return viewList();
