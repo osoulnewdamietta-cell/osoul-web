@@ -72,5 +72,33 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script>
+/* إظهار/إخفاء كلمة المرور */
+(function () {
+  function enhance(i) {
+    if (!i || i.dataset.pwEye) return;
+    i.dataset.pwEye = "1";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "إظهار";
+    b.setAttribute("aria-label", "إظهار كلمة المرور");
+    b.style.cssText = "margin-inline-start:6px;padding:6px 10px;border:1px solid #c9a227;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer;vertical-align:middle";
+    b.addEventListener("click", function (e) {
+      e.preventDefault();
+      var shown = i.type === "text";
+      i.type = shown ? "password" : "text";
+      b.textContent = shown ? "إظهار" : "إخفاء";
+      b.setAttribute("aria-label", shown ? "إظهار كلمة المرور" : "إخفاء كلمة المرور");
+    });
+    i.insertAdjacentElement("afterend", b);
+  }
+  function scan() {
+    var n = document.querySelectorAll("input[type=password]");
+    for (var k = 0; k < n.length; k++) enhance(n[k]);
+  }
+  scan();
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
