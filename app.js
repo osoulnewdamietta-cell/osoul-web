@@ -447,13 +447,14 @@ function viewAccount(){
     (canBroker()?'<button class="btn dark block" data-go="#/broker" style="margin-bottom:8px">عقاراتي (بروكر)</button>':'')+
     (canLocations()?'<button class="btn dark block" data-go="#/locations" style="margin-bottom:8px">المدن والمناطق والمشروعات</button>':'')+
     '<div class="sec-title"><h2>الأمان</h2></div>'+
-    (!u.email_verified?'<button class="btn ghost block" id="verifyBtn" style="margin-bottom:8px">أرسل رابط توثيق البريد</button>':'')+
+    (!u.email_verified?'<button class="btn block" id="verifyBtn" style="margin-bottom:8px">توثيق البريد بكود</button>':'')+
     '<button class="btn ghost block" id="pwBtn" style="margin-bottom:8px">تغيير كلمة السر</button>'+
     '<button class="btn danger block" id="out" style="margin-top:8px">تسجيل الخروج</button></div>';
   shell(h);
   if(el("verifyBtn"))el("verifyBtn").onclick=async function(){
-    try{await api("auth/email/verification",{method:"POST"});toast("اتبعت رسالة التوثيق على بريدك");}
+    try{await api("auth/email/verification",{method:"POST"});toast("اتبعت كود على بريدك");}
     catch(e){toast(e.message);}
+    go("#/verify");
   };
   el("pwBtn").onclick=function(){
     var s=el("sheet"),b=el("sheetBack");
@@ -497,7 +498,8 @@ function authForm(kind){
         if(tok){S.token=tok;localStorage.setItem(K.tok,tok);}
         try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
         toast("الحساب اتعمل");
-        var back2=S.pending;S.pending="";go(back2||"#/account");
+        try{await api("auth/email/verification",{method:"POST"});}catch(e3){}
+        go("#/verify");
       }catch(e){el("rgErr").innerHTML='<div class="err">'+esc(e.message)+'</div>';el("rgGo").disabled=false;}
     };
     return;
@@ -516,7 +518,9 @@ function authForm(kind){
       if(!tok)throw new Error("لم يصل رمز الدخول");
       S.token=tok;localStorage.setItem(K.tok,tok);
       var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));
-      var back=S.pending;S.pending="";go(back||"#/account");
+      var back=S.pending;S.pending="";
+      if(S.user&&S.user.email_verified===false){go("#/verify");}
+      else{go(back||"#/account");}
     }catch(e){el("lerr").innerHTML='<div class="err">'+esc(e.message||"فشل الدخول")+'</div>';el("login").disabled=false;}
   };
 }
@@ -544,20 +548,30 @@ function viewForgot(){
 }
 function viewVerify(){
   setTab("account");
-  shell('<div class="pad"><h2 style="font-size:18px;margin:6px 0 14px">توثيق البريد</h2>'+
-    '<div class="field"><label>الكود من رسالة البريد</label><input id="vfTok" inputmode="numeric"></div>'+
+  var u=obj(S.user);
+  shell('<div class="pad"><h2 style="font-size:18px;margin:6px 0 10px">توثيق البريد</h2>'+
+    '<div class="note" style="margin-bottom:12px">'+(u.email?('بعتنالك كود 6 أرقام على '+esc(txt(u.email))+'. لو مش لاقيه اضغط «ابعت الكود تاني».'):'اكتب الكود اللي وصلك على بريدك.')+'</div>'+
+    '<div class="field"><label>كود التوثيق (6 أرقام)</label><input id="vfTok" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="letter-spacing:6px;font-size:20px;text-align:center"></div>'+
     '<button class="btn block" id="vfGo">تأكيد</button><div id="vfMsg"></div>'+
-    '<button class="btn ghost block" id="vfAgain" style="margin-top:10px">ابعت الكود تاني</button></div>');
+    '<button class="btn ghost block" id="vfAgain" style="margin-top:10px">ابعت الكود تاني</button>'+
+    '<button class="btn dark block" id="vfLater" style="margin-top:8px">بعدين</button></div>');
   el("vfGo").onclick=async function(){
-    try{await api("auth/email/verify",{method:"POST",body:{token:el("vfTok").value.trim()}});
+    var v=el("vfTok").value.trim();
+    if(!v){el("vfMsg").innerHTML='<div class="err">اكتب الكود.</div>';return;}
+    var body=(v.length>6)?{token:v}:{code:v};
+    el("vfGo").disabled=true;
+    try{await api("auth/email/verify",{method:"POST",body:body});
       toast("البريد اتوثّق");try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
-      go("#/account");}
-    catch(e){el("vfMsg").innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+      var back=S.pending;S.pending="";go(back||"#/account");}
+    catch(e){el("vfMsg").innerHTML='<div class="err">'+esc(e.message)+'</div>';el("vfGo").disabled=false;}
   };
   el("vfAgain").onclick=async function(){
-    try{await api("auth/email/verification",{method:"POST"});el("vfMsg").innerHTML='<div class="okmsg">اتبعت كود جديد.</div>';}
+    el("vfAgain").disabled=true;
+    try{await api("auth/email/verification",{method:"POST"});el("vfMsg").innerHTML='<div class="okmsg">اتبعت كود جديد على بريدك.</div>';}
     catch(e){el("vfMsg").innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+    setTimeout(function(){el("vfAgain").disabled=false;},5000);
   };
+  el("vfLater").onclick=function(){var back=S.pending;S.pending="";go(back||"#/account");};
 }
 function viewBrokerRegister(){
   setTab("account");
