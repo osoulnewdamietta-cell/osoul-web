@@ -13,6 +13,41 @@ var S={
   page:1,last:1,items:[],loading:false,meta:{},chat:[]
 };
 function el(id){return document.getElementById(id);}
+
+/* خريطة مجانية بدون مفتاح: Leaflet + بلاطات Esri */
+var _leafletP=null;
+function leafletLoad(cb){
+  if(window.L){cb(window.L);return;}
+  if(!_leafletP){
+    _leafletP=new Promise(function(res,rej){
+      var l=document.createElement("link");l.rel="stylesheet";l.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(l);
+      var sc=document.createElement("script");sc.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";sc.async=true;
+      sc.onload=function(){res(window.L);};sc.onerror=function(){rej(new Error("leaflet"));};document.head.appendChild(sc);
+    });
+  }
+  _leafletP.then(cb).catch(function(){});
+}
+function osoulMap(boxId,lat,lng,onPick){
+  leafletLoad(function(L){
+    var box=document.getElementById(boxId);
+    if(!box||box.getAttribute("data-ready"))return;
+    box.setAttribute("data-ready","1");
+    var has=isFinite(lat)&&isFinite(lng)&&lat!==0&&lng!==0;
+    var m=L.map(box).setView(has?[lat,lng]:[31.4375,31.675],has?16:12);
+    L.tileLayer("https://services.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",{maxZoom:19,attribution:"Tiles © Esri — OpenStreetMap contributors"}).addTo(m);
+    var mk=has?L.marker([lat,lng],{draggable:!!onPick}).addTo(m):null;
+    if(onPick){
+      m.on("click",function(e){
+        var la=e.latlng.lat,ln=e.latlng.lng;
+        if(mk)mk.setLatLng([la,ln]);else mk=L.marker([la,ln],{draggable:true}).addTo(m);
+        mk.off("dragend");
+        mk.on("dragend",function(){var q=mk.getLatLng();onPick(q.lat,q.lng);});
+        onPick(la,ln);
+      });
+    }
+    setTimeout(function(){m.invalidateSize();},250);
+  });
+}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function obj(v){return (v&&typeof v==="object"&&!Array.isArray(v))?v:{};}
 function arr(v){return Array.isArray(v)?v:[];}
@@ -268,7 +303,6 @@ async function viewDetail(code){
       '<div class="specs"><div class="spec"><span>المساحة</span><b>'+num(p.area_m2)+' م²</b></div>'+
       '<div class="spec"><span>الغرف</span><b>'+num(p.rooms)+'</b></div>'+
       '<div class="spec"><span>الحمامات</span><b>'+num(p.bathrooms)+'</b></div>'+
-      '<div class="spec"><span>الدور</span><b>'+num(p.floor)+'</b></div>'+
       '<div class="spec"><span>سعر المتر</span><b>'+money(p.price_per_m2_egp)+'</b></div></div>';
     if(txt(p.type_label_ar)||txt(p.status_label_ar))h+='<div class="row-line"><span>النوع</span><b>'+esc([txt(p.type_label_ar),txt(p.status_label_ar)].filter(Boolean).join(" · "))+'</b></div>';
     if(txt(p.finish_label_ar))h+='<div class="row-line"><span>التشطيب</span><b>'+esc(txt(p.finish_label_ar))+'</b></div>';
@@ -280,8 +314,10 @@ async function viewDetail(code){
     h+='<div class="actions">'+(phone?'<a class="btn" href="tel:+'+esc(phone)+'">اتصل بالبروكر</a>':'')+
       (phone?'<a class="btn ghost" data-contact="'+esc(txt(p.code))+'&whatsapp" href="https://wa.me/'+esc(phone)+'?text='+encodeURIComponent(waMsg)+'" target="_blank" rel="noopener">واتساب</a>':'')+'</div>'+
       '<div class="actions"><button class="btn ghost" id="share">مشاركة</button><button class="btn ghost" id="favd">'+(isFav(txt(p.code))?"★ في المفضلة":"☆ أضف للمفضلة")+'</button></div>'+
-      '<button class="btn block" id="bookBtn" style="margin-top:6px">اطلب معاينة</button>';
+      '<button class="btn block" id="bookBtn" style="margin-top:6px">اطلب معاينة</button>'+
+      (txt(p.latitude)&&txt(p.longitude)?'<div class="field" style="margin-top:10px"><label>الموقع على الخريطة</label><div id="pMap" style="height:240px;border-radius:12px;overflow:hidden"></div></div>':'');
     shell(h);
+    if(el("pMap"))osoulMap("pMap",Number(p.latitude),Number(p.longitude),null);
     el("share").onclick=async function(){
       var url=location.origin+location.pathname+"#/p/"+encodeURIComponent(txt(p.code));
       var t=txt(p.title)+" — "+money(p.price_egp)+"\n"+url;
@@ -593,6 +629,8 @@ async function viewBrokerForm(code){
     '<div class="two"><div class="field"><label>المنطقة</label>'+selectHTML("fArea",areas,p.area_id,"بدون")+'</div>'+
     '<div class="field"><label>المشروع</label>'+selectHTML("fProject",projects,p.project_id,"بدون")+'</div></div>'+
     '<div class="field"><label>العنوان التفصيلي</label><input id="fAddr" value="'+esc(txt(p.address))+'"></div>'+
+    '<input type="hidden" id="fLat" value="'+esc(txt(p.latitude))+'"><input type="hidden" id="fLng" value="'+esc(txt(p.longitude))+'">'+
+    '<div class="field"><label>الموقع على الخريطة</label><div id="fMap" style="height:260px;border-radius:12px;overflow:hidden"></div><small class="muted" id="fMapInfo">دوس على الخريطة أو اسحب العلامة لتحديد مكان العقار</small></div>'+
     '<div class="two"><div class="field"><label>المساحة م² *</label><input id="fAreaM2" inputmode="decimal" value="'+esc(txt(p.area_m2))+'"></div>'+
     '<div class="field"><label>السعر ج.م *</label><input id="fPrice" inputmode="decimal" value="'+esc(txt(p.price_egp))+'"></div></div>'+
     '<div class="two"><div class="field"><label>الغرف</label><input id="fRooms" inputmode="numeric" value="'+esc(txt(p.rooms))+'"></div>'+
@@ -619,9 +657,14 @@ async function viewBrokerForm(code){
     (code?'<button class="btn danger block" id="fArchive" style="margin-top:10px">أرشفة العقار</button>':'');
   shell(h);
   var orig={};
-  ["fTitle","fType","fCity","fArea","fProject","fAddr","fAreaM2","fPrice","fRooms","fBaths","fFloor","fApt","fFinish","fPay","fDown","fMonths","fVideo","fDesc","fOwnName","fOwnPhone","fOwnNotes"].forEach(function(id){var e=el(id);if(e)orig[id]=e.value;});
+  ["fTitle","fType","fCity","fArea","fProject","fAddr","fAreaM2","fPrice","fRooms","fBaths","fFloor","fApt","fFinish","fPay","fDown","fMonths","fVideo","fDesc","fOwnName","fOwnPhone","fOwnNotes","fLat","fLng"].forEach(function(id){var e=el(id);if(e)orig[id]=e.value;});
   function syncInst(){var v=el("fPay").value;el("instBox").style.display=(v==="installments"||v==="both")?"block":"none";}
   el("fPay").onchange=syncInst;syncInst();
+  if(el("fMap"))osoulMap("fMap",txt(p.latitude)?Number(p.latitude):NaN,txt(p.longitude)?Number(p.longitude):NaN,function(la,ln){
+    if(el("fLat"))el("fLat").value=la.toFixed(6);
+    if(el("fLng"))el("fLng").value=ln.toFixed(6);
+    if(el("fMapInfo"))el("fMapInfo").textContent="الإحداثيات: "+la.toFixed(5)+" , "+ln.toFixed(5);
+  });
   if(code)el("fArchive").onclick=async function(){
     if(!confirm("أرشفة العقار؟ هيختفي من الكتالوج."))return;
     try{await api("admin/properties/"+encodeURIComponent(code),{method:"DELETE"});toast("اتأرشف");go("#/broker");}
@@ -653,6 +696,8 @@ async function viewBrokerForm(code){
     if(ch("fBaths"))body.bathrooms=numOrNull("fBaths");
     if(ch("fFloor"))body.floor=numOrNull("fFloor");
     if(ch("fApt"))body.apartment_no=strOrNull("fApt");
+    if(ch("fLat"))body.latitude=numOrNull("fLat");
+    if(ch("fLng"))body.longitude=numOrNull("fLng");
     if(ch("fFinish"))body.finish=val("fFinish")||null;
     if(ch("fPay")&&val("fPay"))body.payment_method=val("fPay");
     if(ch("fDesc"))body.description=strOrNull("fDesc");
