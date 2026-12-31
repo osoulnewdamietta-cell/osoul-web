@@ -22,6 +22,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(11,11,12,.94);backdr
 .spacer{flex:1}
 .icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);display:grid;place-items:center;background:var(--panel)}
 .icon-btn svg{width:19px;height:19px;stroke:var(--gold);fill:none;stroke-width:1.7}
+.logo-mark img{width:34px;height:34px;object-fit:contain;border-radius:8px}
 .logo-mark{width:38px;height:38px;border-radius:10px;border:1px solid var(--gold-soft);display:grid;place-items:center;
   color:var(--gold);font-weight:900;font-size:15px;background:linear-gradient(160deg,#1E1B12,#111)}
 .hero{margin:14px 0;border-radius:18px;overflow:hidden;position:relative;min-height:158px;
@@ -142,6 +143,7 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(11,11,12,.94);backdr
 #splash{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 80% at 60% 35%,#2a2013 0%,#141416 45%,#0B0B0C 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .35s ease}
 #splash.off{opacity:0;pointer-events:none}
+.sp-mark img{width:76px;height:76px;object-fit:contain}
 .sp-mark{width:96px;height:96px;border-radius:26px;border:1px solid var(--gold-soft);display:grid;place-items:center;
   color:var(--gold);font-size:40px;font-weight:900;background:linear-gradient(160deg,#1E1B12,#111);margin-bottom:8px}
 .sp-name{color:var(--gold);font-size:22px;font-weight:800;letter-spacing:.5px}
