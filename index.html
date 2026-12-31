@@ -16,6 +16,13 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div id="splash" role="status" aria-label="جارٍ فتح أصول العقارية">
+  <div class="sp-mark">أ</div>
+  <div class="sp-name">أصول العقارية</div>
+  <div class="sp-sub">دمياط الجديدة · OSOUL</div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-rights">جميع الحقوق محفوظة © MSN 2026</div>
+</div>
 <header class="top">
   <div class="top-in">
     <div class="logo-mark">أ</div>
@@ -53,8 +60,12 @@
 <div class="sheet-back" id="sheetBack"></div>
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script>
+setTimeout(function () {
+  var sp = document.getElementById("splash");
+  if (sp) { sp.classList.add("off"); setTimeout(function(){ if (sp.parentNode) sp.parentNode.removeChild(sp); }, 400); }
+}, 6000);
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
     navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(function () {});

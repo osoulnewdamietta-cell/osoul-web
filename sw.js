@@ -2,7 +2,7 @@
    Keeps the app shell available offline and keeps a local copy of property
    photos that were actually seen. Listing data itself is kept by the app in
    localStorage (app.js), so the data cache can be cleared on logout. */
-var SHELL = "osoul-shell-v1";
+var SHELL = "osoul-shell-v2";
 var IMG = "osoul-img-v1";
 var ASSETS = [
   "./",

@@ -83,7 +83,13 @@ function savedBanner(ts){
 }
 window.addEventListener("offline",function(){var t=cacheNewest();if(t)savedBanner(t);});
 window.addEventListener("online",function(){savedBanner(null);});
-function shell(html){el("app").innerHTML=html;}
+function hideSplash(){
+  if(window.__spGone)return; window.__spGone=1;
+  var sp=document.getElementById("splash"); if(!sp)return;
+  sp.classList.add("off");
+  setTimeout(function(){ if(sp.parentNode)sp.parentNode.removeChild(sp); },400);
+}
+function shell(html){el("app").innerHTML=html;hideSplash();}
 function loading(){return '<div class="state"><div class="spinner"></div>جارٍ التحميل…</div>';}
 function errBox(e,retry){return '<div class="err">'+esc(e&&e.message?e.message:"حصل خطأ")+'</div>'+(retry?'<button class="btn ghost block" data-go="'+esc(retry)+'">حاول تاني</button>':'');}
 function setTab(n){["home","list","broker","account"].forEach(function(k){var b=el("t-"+k);if(b)b.classList.toggle("on",k===n);});}

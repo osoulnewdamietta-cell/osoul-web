@@ -137,3 +137,17 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(11,11,12,.94);backdr
   color:var(--ivory);font-size:12px;line-height:1.5;padding:7px 14px;text-align:center}
 .saved-banner b{color:var(--gold)}
 .saved-banner[hidden]{display:none}
+
+/* opening screen: brand splash with the MSN rights line at the very bottom */
+#splash{position:fixed;inset:0;z-index:99;background:radial-gradient(120% 80% at 60% 35%,#2a2013 0%,#141416 45%,#0B0B0C 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;transition:opacity .35s ease}
+#splash.off{opacity:0;pointer-events:none}
+.sp-mark{width:96px;height:96px;border-radius:26px;border:1px solid var(--gold-soft);display:grid;place-items:center;
+  color:var(--gold);font-size:40px;font-weight:900;background:linear-gradient(160deg,#1E1B12,#111);margin-bottom:8px}
+.sp-name{color:var(--gold);font-size:22px;font-weight:800;letter-spacing:.5px}
+.sp-sub{color:var(--muted);font-size:11.5px;letter-spacing:1px}
+.sp-bar{width:32px;height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:18px}
+.sp-bar i{display:block;width:40%;height:100%;background:var(--gold);animation:spbar 1.1s ease-in-out infinite}
+@keyframes spbar{0%{margin-inline-start:-40%}100%{margin-inline-start:100%}}
+.sp-rights{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);text-align:center;
+  font-size:10px;color:var(--muted);opacity:.8;letter-spacing:.2px}
