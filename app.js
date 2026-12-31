@@ -268,6 +268,7 @@ async function viewDetail(code){
       '<div class="specs"><div class="spec"><span>المساحة</span><b>'+num(p.area_m2)+' م²</b></div>'+
       '<div class="spec"><span>الغرف</span><b>'+num(p.rooms)+'</b></div>'+
       '<div class="spec"><span>الحمامات</span><b>'+num(p.bathrooms)+'</b></div>'+
+      '<div class="spec"><span>الدور</span><b>'+num(p.floor)+'</b></div>'+
       '<div class="spec"><span>سعر المتر</span><b>'+money(p.price_per_m2_egp)+'</b></div></div>';
     if(txt(p.type_label_ar)||txt(p.status_label_ar))h+='<div class="row-line"><span>النوع</span><b>'+esc([txt(p.type_label_ar),txt(p.status_label_ar)].filter(Boolean).join(" · "))+'</b></div>';
     if(txt(p.finish_label_ar))h+='<div class="row-line"><span>التشطيب</span><b>'+esc(txt(p.finish_label_ar))+'</b></div>';
