@@ -495,6 +495,14 @@ function authForm(kind){
         var r=await api("auth/register",{method:"POST",body:b});
         var d=obj(r&&r.data!==undefined?r.data:r);
         var tok=d.token||(r&&r.token);
+        if(!tok){
+          /* التسجيل بيرجع بيانات الحساب بس؛ بنعمل دخول مباشرة بنفس البيانات. */
+          try{
+            var lr=await api("auth/login",{method:"POST",body:{email:b.email,password:b.password,device_name:"osoul-web"}});
+            var ld=obj(lr&&lr.data!==undefined?lr.data:lr);
+            tok=ld.token||(lr&&lr.token)||ld.access_token;
+          }catch(e0){}
+        }
         if(tok){S.token=tok;localStorage.setItem(K.tok,tok);}
         try{var me=await api("auth/me");S.user=meOf(me);localStorage.setItem(K.user,JSON.stringify(S.user));}catch(e2){}
         toast("الحساب اتعمل");
